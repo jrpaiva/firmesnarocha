@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Reflexão sobre Relacionamentos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+/* --- CONFIGURAÇÕES GERAIS --- */
+:root {
+    --primary: #6366f1; /* Indigo moderno */
+    --primary-dark: #4f46e5;
+    --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+    --surface: #ffffff;
+    --text-main: #1e293b;
+    --text-sec: #64748b;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-gradient);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-main);
+    padding: 20px;
+}
+
+/* --- CONTAINER PRINCIPAL --- */
+.app-container {
+    background: var(--surface);
+    width: 100%;
+    max-width: 500px;
+    padding: 30px;
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+    transition: height 0.3s ease;
+}
+
+/* --- CABEÇALHO --- */
+h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 25px 0;
+    color: var(--primary-dark);
+    letter-spacing: -0.5px;
+}
+
+/* --- BARRA DE PROGRESSO --- */
+.progress-container {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- PERGUNTAS E ANIMAÇÃO --- */
+.question-block {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.question-text {
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 30px;
+    line-height: 1.4;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- BOTÕES DE OPÇÃO --- */
+.options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.btn-option {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 18px 20px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Inter', sans-serif;
+}
+
+.btn-option:hover {
+    border-color: var(--primary);
+    background: #eef2ff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+}
+
+.btn-option:active {
+    transform: translateY(0);
+    box-shadow: none;
+    background: #e0e7ff;
+}
+
+/* --- RESULTADOS --- */
+.result-container {
+    display: none;
+    animation: slideUp 0.6s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.profile-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.profile-name {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.profile-desc {
+    color: var(--text-sec);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* CARDS DE RESULTADO */
+.info-card {
+    background: #fff;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    border-left: 5px solid #ccc;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.card-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.info-card.forca { border-color: var(--success); background: #ecfdf5; }
+.info-card.forca .card-label { color: var(--success); }
+
+.info-card.risco { border-color: var(--danger); background: #fef2f2; }
+.info-card.risco .card-label { color: var(--danger); }
+
+.info-card.conselho { border-color: var(--info); background: #eff6ff; }
+.info-card.conselho .card-label { color: var(--info); }
+
+.info-card.verso { border-color: var(--warning); background: #fffbeb; font-style: italic; }
+.info-card.verso .card-label { color: var(--warning); }
+
+/* --- BOTÃO REINICIAR --- */
+.btn-restart {
+    width: 100%;
+    padding: 18px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 20px;
+    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+    transition: all 0.3s;
+}
+
+.btn-restart:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 15px 25px rgba(99, 102, 241, 0.4);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app-container">
+    <h1>💬 Reflexão&Relacionamento<br>Célula Firmes na Rocha</h1>
+
+    <div id="quiz">
+        <div class="progress-container">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <div id="questionContainer" class="question-block">
+            <div id="question" class="question-text"></div>
+            <div id="options" class="options-grid"></div>
+        </div>
+    </div>
+
+    <div id="result" class="result-container">
+        <div class="profile-header">
+            <div id="profileName" class="profile-name"></div>
+            <div id="profileDesc" class="profile-desc"></div>
+        </div>
+
+        <div class="info-card forca">
+            <span class="card-label">Sua Força</span>
+            <span id="profileForca"></span>
+        </div>
+
+        <div class="info-card risco">
+            <span class="card-label">Cuidado com</span>
+            <span id="profileRisco"></span>
+        </div>
+
+        <div class="info-card conselho">
+            <span class="card-label">Conselho Prático</span>
+            <span id="profileConselho"></span>
+        </div>
+
+        <div class="info-card verso">
+            <span class="card-label">Direção Espiritual</span>
+            <span id="profileVerso"></span>
+        </div>
+
+        <button class="btn-restart" onclick="restart()">🔄 Refazer Teste</button>
+    </div>
+</div>
+
+<script>
+
+const questions = [
+{q:"Você acredita mais no amor intenso ou naquele que é construído com o tempo?", options:[
+{text:"Amor Intenso ❤️", profile:"intenso"},
+{text:"Amor Construído 🌱", profile:"prudente"}
+]},
+{q:"Na hora de decidir algo sério, o que pesa mais?", options:[
+{text:"O que eu sinto no momento", profile:"intenso"},
+{text:"A reflexão sobre o futuro", profile:"analitico"}
+]},
+{q:"Se surge um problema, você prefere:", options:[
+{text:"Resolver na mesma hora ⚡", profile:"apressado"},
+{text:"Esperar a poeira baixar ⏳", profile:"paciente"}
+]},
+{q:"Quando alguém erra com você, sua tendência é:", options:[
+{text:"Dar novas chances 🤝", profile:"misericordioso"},
+{text:"Cortar o mal pela raiz 🛑", profile:"firme"}
+]},
+{q:"Sobre confiar em alguém novo:", options:[
+{text:"Confio rápido, sou aberto 🌷", profile:"confiante"},
+{text:"Analiso bem antes de abrir 🔎", profile:"analitico"}
+]},
+{q:"O que você mais busca hoje?", options:[
+{text:"Muita emoção e intensidade 🔥", profile:"intenso"},
+{text:"Paz e estabilidade 🌿", profile:"prudente"}
+]},
+{q:"Seu instinto de proteção diz para:", options:[
+{text:"Se proteger primeiro 🛡️", profile:"analitico"},
+{text:"Se arriscar pelo amor 🚀", profile:"confiante"}
+]},
+{q:"Se a pessoa repete um erro, você:", options:[
+{text:"Tenta entender e perdoar", profile:"misericordioso"},
+{text:"Se afasta para se proteger", profile:"firme"}
+]},
+{q:"Em um conflito, você costuma:", options:[
+{text:"Ficar em silêncio", profile:"paciente"},
+{text:"Confrontar e falar tudo", profile:"firme"}
+]},
+{q:"Quando não sabe o que fazer:", options:[
+{text:"Espero um sinal", profile:"paciente"},
+{text:"Ajo para descobrir", profile:"apressado"}
+]},
+{q:"Sobre insistir em alguém difícil:", options:[
+{text:"Persisto até o fim", profile:"intenso"},
+{text:"Sei a hora de sair", profile:"prudente"}
+]},
+{q:"Quem manda nas suas escolhas?", options:[
+{text:"Meu Coração", profile:"intenso"},
+{text:"Minha Razão", profile:"analitico"}
+]},
+{q:"Se algo te incomoda, você:", options:[
+{text:"Evita falar para não brigar", profile:"paciente"},
+{text:"Fala logo para resolver", profile:"firme"}
+]},
+{q:"Para escolher alguém, você olha:", options:[
+{text:"Sinais e sentimentos", profile:"confiante"},
+{text:"Princípios e valores", profile:"prudente"}
+]},
+{q:"O ritmo ideal de um namoro:", options:[
+{text:"Rápido e apaixonado", profile:"intenso"},
+{text:"Lento e seguro", profile:"prudente"}
+]},
+{q:"Entre agradar e ser fiel a si mesmo:", options:[
+{text:"Tendo a agradar o outro", profile:"misericordioso"},
+{text:"Mantenho minhas convicções", profile:"firme"}
+]},
+{q:"Você prefere ter o controle ou deixar fluir?", options:[
+{text:"Ter o controle", profile:"apressado"},
+{text:"Confiar no processo", profile:"paciente"}
+]},
+{q:"Sua postura padrão é:", options:[
+{text:"Investigar detalhes", profile:"analitico"},
+{text:"Acreditar no melhor", profile:"confiante"}
+]}
+];
+
+const profiles = {
+intenso:{
+nome:"Perfil Intenso 🔥",
+desc:"Você sente profundamente e se entrega com facilidade.",
+forca:"Capacidade de amar e se dedicar com sinceridade.",
+risco:"Apego rápido e dificuldade de perceber sinais de alerta.",
+conselho:"Aprenda a equilibrar a emoção com o discernimento.",
+verso:"“Sobre tudo o que se deve guardar, guarda o teu coração.” (Provérbios 4:23)"
+},
+prudente:{
+nome:"Perfil Prudente 🌿",
+desc:"Você observa, pensa e valoriza a constância.",
+forca:"Sabedoria, estabilidade e equilíbrio emocional.",
+risco:"Dificuldade de se abrir ou excesso de cautela que trava.",
+conselho:"Permita-se viver experiências sem o medo exagerado do erro.",
+verso:"“Se alguém tem falta de sabedoria, peça a Deus.” (Tiago 1:5)"
+},
+apressado:{
+nome:"Perfil Apressado ⚡",
+desc:"Você tem iniciativa, atitude e não gosta de esperar.",
+forca:"Coragem para começar e resolver coisas.",
+risco:"Tomar decisões precipitadas que geram arrependimento.",
+conselho:"Exercite a paciência; nem tudo se resolve na hora.",
+verso:"“Quem crer não se apressará.” (Isaías 28:16)"
+},
+paciente:{
+nome:"Perfil Paciente ⏳",
+desc:"Você sabe esperar, observar e dar tempo ao tempo.",
+forca:"Maturidade emocional e calma sob pressão.",
+risco:"Tolerar situações tóxicas por tempo demais.",
+conselho:"Reconheça quando a paciência virou comodismo e aja.",
+verso:"“Tudo tem o seu tempo determinado.” (Eclesiastes 3:1)"
+},
+misericordioso:{
+nome:"Perfil Misericordioso 🤝",
+desc:"Você tem um coração empático e facilidade em perdoar.",
+forca:"Bondade, compaixão e capacidade de restaurar.",
+risco:"Aceitar padrões de desrespeito repetidamente.",
+conselho:"Aprenda que perdoar não significa permitir que te machuquem.",
+verso:"“Sede prudentes como as serpentes e simples como as pombas.” (Mateus 10:16)"
+},
+firme:{
+nome:"Perfil Firme 🛑",
+desc:"Você sabe se posicionar, tem opinião e limites claros.",
+forca:"Clareza, respeito próprio e honestidade.",
+risco:"Endurecer o coração e parecer inflexível.",
+conselho:"Tempere sua verdade com amor e gentileza.",
+verso:"“Que o amor seja sem hipocrisia.” (Romanos 12:9)"
+},
+confiante:{
+nome:"Perfil Confiante 🌷",
+desc:"Você acredita nas pessoas e se abre com facilidade.",
+forca:"Transparência e capacidade de criar vínculos.",
+risco:"Entregar sua confiança a quem ainda não provou valor.",
+conselho:"Observe as atitudes antes de entregar seu coração.",
+verso:"“O simples dá crédito a toda palavra, mas o prudente atenta.” (Provérbios 14:15)"
+},
+analitico:{
+nome:"Perfil Analítico 🔎",
+desc:"Você observa detalhes, coerência e atitudes.",
+forca:"Percepção aguçada e cuidado nas escolhas.",
+risco:"Ceticismo excessivo que impede a conexão.",
+conselho:"Não deixe a análise matar a espontaneidade do amor.",
+verso:"“Examinai tudo. Retende o bem.” (1 Tessalonicenses 5:21)"
+}
+};
+
+let currentQuestion=0;
+let score={};
+
+function showQuestion(){
+    // Animação de entrada
+    const container = document.getElementById("questionContainer");
+    container.style.animation = 'none';
+    container.offsetHeight; /* trigger reflow */
+    container.style.animation = 'fadeIn 0.5s ease-out';
+
+    const q=questions[currentQuestion];
+    document.getElementById("question").innerText=q.q;
+
+    const optionsDiv=document.getElementById("options");
+    optionsDiv.innerHTML="";
+
+    q.options.forEach(option=>{
+        const btn=document.createElement("button");
+        btn.className="btn-option";
+        
+        // Adiciona um ícone de seta ou chevron para ficar bonito
+        btn.innerHTML=`<span>${option.text}</span> <span style="opacity:0.5">➔</span>`;
+        
+        btn.onclick=()=>answer(option.profile);
+        optionsDiv.appendChild(btn);
+    });
+
+    document.getElementById("progressBar").style.width =
+    ((currentQuestion/questions.length)*100)+"%";
+}
+
+function answer(profile){
+    score[profile]=(score[profile]||0)+1;
+    currentQuestion++;
+
+    if(currentQuestion<questions.length){
+        showQuestion();
+    }else{
+        showResult();
+    }
+}
+
+function showResult(){
+    document.getElementById("quiz").style.display="none";
+    document.getElementById("result").style.display="block";
+
+    let topProfile = Object.keys(score).reduce((a,b)=>score[a]>score[b]?a:b);
+    let p=profiles[topProfile];
+
+    document.getElementById("profileName").innerText=p.nome;
+    document.getElementById("profileDesc").innerText=p.desc;
+    
+    // Removi os prefixos "Força:", "Risco:" do objeto JS pois agora estão no HTML (labels)
+    document.getElementById("profileForca").innerText=p.forca.replace("Força: ", "");
+    document.getElementById("profileRisco").innerText=p.risco.replace("Risco: ", "");
+    document.getElementById("profileConselho").innerText=p.conselho.replace("Crescimento: ", "");
+    document.getElementById("profileVerso").innerText=p.verso;
+}
+
+function restart(){
+    currentQuestion=0;
+    score={};
+    document.getElementById("result").style.display="none";
+    document.getElementById("quiz").style.display="block";
+    showQuestion();
+}
+
+// Inicia o quiz
+showQuestion();
+
+</script>
+</body>
+</html>
